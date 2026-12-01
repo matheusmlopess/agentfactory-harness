@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { OrchestrationCanvas, type CanvasSessionActions } from './panel.js'
 import { PlanSchema, type Plan, type Step } from '@factory/orchestration/schema.js'
 import { Executor, type StepEvent } from '@factory/orchestration/executor.js'
+import { CANONICAL_FORMAT, carryCanonical, toCanonical } from '@factory/orchestration/canonical.js'
 import { studioToPlan, validateStudio } from '@factory/orchestration/studio-model.js'
 import { Session } from '@factory/core/session.js'
 import { agentLoop } from '@factory/core/agent-loop.js'
@@ -63,7 +64,7 @@ export function canvasFeature(): Feature {
 
   async function tryLoadPlan(): Promise<void> {
     try {
-      const raw = JSON.parse(await readFile(resolve(process.cwd(), 'af-plan.json'), 'utf8'))
+      const raw: unknown = JSON.parse(await readFile(resolve(process.cwd(), 'af-plan.json'), 'utf8')) // af-plan 1.0 or craft-plan/0.1
       const plan = PlanSchema.parse(raw)
       currentPlan = plan
       panel?.syncFromPlan(plan)
@@ -84,7 +85,9 @@ export function canvasFeature(): Feature {
       ctx?.showError(`Plan invalid: ${issues[0]!.message}`)
       return null
     }
-    return studioToPlan(panel.getModel())
+    const plan = studioToPlan(panel.getModel())
+    // The canvas edits agent steps; a craft-plan/0.1 plan keeps its step kinds, commands and extensions.
+    return currentPlan?.format === CANONICAL_FORMAT ? carryCanonical(plan, currentPlan) : plan
   }
 
   async function savePlan(): Promise<void> {
@@ -92,7 +95,9 @@ export function canvasFeature(): Feature {
     if (!plan || !ctx) return
     const file = resolve(process.cwd(), 'af-plan.json')
     try {
-      await writeFile(file, JSON.stringify(plan, null, 2) + '\n', 'utf8')
+      // A plan loaded as craft-plan/0.1 is written back in that format.
+      const body = plan.format === CANONICAL_FORMAT ? toCanonical(plan) : plan
+      await writeFile(file, JSON.stringify(body, null, 2) + '\n', 'utf8')
       currentPlan = plan
       log.info('plan saved', { file, steps: plan.steps.length })
       ctx.render()

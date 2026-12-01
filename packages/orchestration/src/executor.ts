@@ -1,5 +1,6 @@
 import type { Plan, Step } from './schema.js'
 import { toposort, readySet } from './graph.js'
+import { notRunnableReason } from './canonical.js'
 
 export type StepStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
 
@@ -90,6 +91,8 @@ export class Executor {
       const start = Date.now()
 
       try {
+        const refused = notRunnableReason(step)
+        if (refused !== undefined) throw new Error(refused)
         const output = sanitiseOutput(await agentRunner({ ...step, prompt }, inputs))
         outputs.set(step.id, output)
         completed.add(step.id)
