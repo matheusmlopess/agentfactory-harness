@@ -90,7 +90,7 @@ See `.ai/rules/` for all enforced rules. Summary:
 
 ## Registered Agents
 <!-- @agent-registry:start -->
-- **security-review**: Produces dated REVIEW-SECURITY-ARCHITECTURE-YYYY-MM-DD.md reports: component matrix, Mermaid diagrams, SEV-classified security findings, design gaps, and a prioritised recommendations table. (See: `.ai/agents/security-review/docs/CLAUDE.md`)
+- **security-review**: Produces dated REVIEW-SECURITY-ARCHITECTURE-YYYY-MM-DD.md reports: component matrix, Mermaid diagrams, SEV-classified security findings, design gaps, and a prioritised recommendations table. (See: `.ai/agents/security-review/docs/SKILL-SECURITY-REVIEW.md`)
 <!-- @agent-registry:end -->
 
 ## Available Skills
