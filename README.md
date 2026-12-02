@@ -264,6 +264,11 @@ Click **`[→ Logout]`** in Config to clear your token and local auth state.
   scroll regions, SGR) renders a real shell into the cell-buffer.
 - **DAG orchestration** — `af-plan.json` (Zod-validated) → toposort executor with
   parallel fan-out and cascade-skip on failure; canvas blocks reflect live status.
+  `af-plan.json` may hold either the harness format (`version: "1.0"`) or the shared CRAFT plan `craft-plan/0.1`
+  (the format AgentFactory `orchestrate` and the webapp use; `packages/orchestration/src/canonical.ts`). A canonical
+  plan is written back as canonical, with `x-*` keys and fields the harness does not model kept. Its `shell` and
+  `delegate` steps and CLI-agent steps (`provider` absent or `cli`) load but are refused when run; run such plans with
+  `agentfactory-gen orchestrate run`.
 
 ---
 
