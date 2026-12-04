@@ -1,7 +1,7 @@
 # AgentFactory Intelligence Brief — Claude Code (agentfactory-harness)
-<!-- version: 1.7.0 -->
+<!-- version: 1.8.0 -->
 <!-- date: 2026-04-26 -->
-<!-- last-updated: 2026-06-19 -->
+<!-- last-updated: 2026-12-04 -->
 
 ## Harness
 
@@ -77,10 +77,12 @@ When searching for a file, function, or module:
 See `.ai/rules/` for all enforced rules. Summary:
 
 ### Rule 9 — Reference Repos (Permanent)
-`.refs/` holds permanent reference repos — never delete them after research.
+`.refs/` holds permanent reference repos — usually a link to a central sources folder
+shared with other projects. Never delete them after research, never commit `.refs`.
 Each repo has `.refs/<name>/index.yml` describing every subfolder.
 
-**Before starting any plan:** read every `.refs/*/index.yml` to survey available
+**Before starting any plan:** read every `.refs/*/index.yml`
+(`for f in .refs/*/index.yml; do cat "$f"; done`) to survey available
 reference material. Tool calls MAY read files directly inside `.refs/` repos during
 research. When anything from a ref repo informs a decision, cite the repo-relative
 file path and line (e.g. `open-multi-agent/src/task/index.ts:87`) in the plan doc.
